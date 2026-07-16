@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Handle with Care — a film currently in the making</title>
+<meta name="description" content="Handle with Care: an independent thriller in production about a courier racing to make one impossible delivery before it's too late. Casting now open.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Work+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --kraft: #c6a06a;
+    --kraft-deep: #93733f;
+    --ink: #241a10;
+    --cream: #f3e9d2;
+    --stamp-red: #a13a2c;
+    --postal-blue: #33566a;
+    --line: rgba(36,26,16,0.35);
+
+    --font-stamp: 'Special Elite', 'Courier New', monospace;
+    --font-body: 'Work Sans', -apple-system, sans-serif;
+    --font-mono: 'IBM Plex Mono', 'Courier New', monospace;
+  }
+
+  *{ box-sizing: border-box; }
+
+  html{ scroll-behavior: smooth; }
+
+  body.hwc{
+    margin:0;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(255,255,255,0.05), transparent 40%),
+      radial-gradient(circle at 80% 60%, rgba(0,0,0,0.06), transparent 45%),
+      var(--kraft);
+    color: var(--ink);
+    font-family: var(--font-body);
+    line-height: 1.5;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* subtle paper grain, done with layered radial dots, no images needed */
+  .grain{
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.5;
+    background-image:
+      radial-gradient(rgba(36,26,16,0.06) 1px, transparent 1px),
+      radial-gradient(rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size: 3px 3px, 5px 5px;
+    background-position: 0 0, 2px 2px;
+    mix-blend-mode: multiply;
+  }
+
+  a{ color: inherit; }
+
+  .eyebrow{
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--stamp-red);
+    display:flex;
+    align-items:center;
+    gap:0.5em;
+    margin: 0 0 0.9rem;
+  }
+  .eyebrow::before{
+    content:"";
+    width: 22px;
+    height: 1px;
+    background: var(--stamp-red);
+    display:inline-block;
+  }
+
+  /* ---------- delivery route line (decorative scroll motif) ---------- */
+  .route-line{
+    position: absolute;
+    top: 620px;
+    left: 34px;
+    width: 2px;
+    z-index: 0;
+    display: none;
+  }
+  .route-line__track{
+    width: 100%;
+    height: 100%;
+    background-image: linear-gradient(var(--ink) 55%, transparent 45%);
+    background-size: 2px 14px;
+    opacity: 0.35;
+  }
+  .route-line__van{
+    position: absolute;
+    left: 50%;
+    top: 0;
+    transform: translate(-50%, -50%);
+    width: 34px;
+    height: 34px;
+    background: var(--cream);
+    border: 2px solid var(--ink);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 2px 2px 0 rgba(36,26,16,0.25);
+  }
+  .route-line__van svg{ width: 18px; height: 18px; }
+
+  @media (min-width: 980px){
+    .route-line{ display: block; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .route-line__van{ transition: none !important; }
+  }
+
+  /* ---------------------- nav ---------------------- */
+  .nav{
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem clamp(1.25rem, 4vw, 3rem);
+    background: rgba(198,160,106,0.92);
+    backdrop-filter: blur(3px);
+    border-bottom: 1px dashed var(--line);
+  }
+  .nav__brand{
+    display:flex;
+    align-items:center;
+    gap: 0.65rem;
+    font-family: var(--font-stamp);
+    font-size: 1rem;
+    letter-spacing: 0.04em;
+  }
+  .nav__tag{
+    width: 30px;
+    height: 30px;
+    border: 2px solid var(--ink);
+    border-radius: 6px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    font-weight: 600;
+    transform: rotate(-6deg);
+    background: var(--cream);
+  }
+  .nav__links{
+    display:none;
+    align-items:center;
+    gap: 1.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .nav__links a{ text-decoration:none; border-bottom: 1px solid transparent; padding-bottom: 2px; }
+  .nav__links a:hover{ border-bottom-color: var(--ink); }
+  @media (min-width: 760px){ .nav__links{ display:flex; } }
+
+  .pill{
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    border: 1.5px solid var(--stamp-red);
+    color: var(--stamp-red);
+    padding: 0.3rem 0.6rem;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  main{ position: relative; z-index: 2; }
+
+  .wrap{
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 clamp(1.25rem, 4vw, 3rem);
+  }
+
+  /* ---------------------- hero ---------------------- */
+  .hero{
+    padding: clamp(3rem, 8vw, 6rem) 0 clamp(2.5rem, 6vw, 4rem);
+  }
+  .label{
+    position: relative;
+    max-width: 760px;
+    margin: 0 auto;
+    background: var(--cream);
+    border: 2px dashed var(--ink);
+    border-radius: 4px;
+    padding: clamp(1.75rem, 5vw, 3rem);
+    transform: rotate(-1.2deg);
+    box-shadow: 10px 12px 0 rgba(36,26,16,0.18);
+  }
+  .tape{
+    position:absolute;
+    width: 110px;
+    height: 34px;
+    background: rgba(255,255,255,0.55);
+    border: 1px solid rgba(36,26,16,0.15);
+    box-shadow: 0 1px 3px rgba(36,26,16,0.2);
+  }
+  .tape--left{ top: -16px; left: 30px; transform: rotate(-8deg); }
+  .tape--right{ top: -14px; right: 22px; transform: rotate(6deg); }
+
+  .label__row{
+    display:flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--kraft-deep);
+    border-bottom: 1px dashed var(--line);
+    padding-bottom: 0.9rem;
+    margin-bottom: 1.4rem;
+  }
+  .label__row span b{ color: var(--ink); font-weight: 600; }
+
+  .label__title{
+    font-family: var(--font-stamp);
+    font-size: clamp(2.4rem, 7vw, 4.4rem);
+    line-height: 0.98;
+    margin: 0 0 0.9rem;
+    letter-spacing: 0.01em;
+  }
+
+  .label__tagline{
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    max-width: 34ch;
+    margin: 0 0 1.6rem;
+    color: rgba(36,26,16,0.85);
+  }
+
+  .barcode{
+    height: 46px;
+    background-image: repeating-linear-gradient(
+      90deg,
+      var(--ink) 0, var(--ink) 2px,
+      transparent 2px, transparent 5px,
+      var(--ink) 5px, var(--ink) 6px,
+      transparent 6px, transparent 10px,
+      var(--ink) 10px, var(--ink) 13px,
+      transparent 13px, transparent 15px,
+      var(--ink) 15px, var(--ink) 16px,
+      transparent 16px, transparent 20px
+    );
+    margin-bottom: 0.5rem;
+    opacity: 0.85;
+  }
+  .barcode__caption{
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--kraft-deep);
+    display:flex;
+    justify-content: space-between;
+  }
+
+  .stamp{
+    position:absolute;
+    font-family: var(--font-stamp);
+    color: var(--stamp-red);
+    border: 3px solid var(--stamp-red);
+    border-radius: 50%;
+    width: 128px;
+    height: 128px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    font-size: 0.85rem;
+    line-height: 1.15;
+    transform: rotate(-11deg);
+    mix-blend-mode: multiply;
+    top: -34px;
+    right: -18px;
+    background: transparent;
+  }
+  .stamp::before{
+    content:"";
+    position:absolute;
+    inset: 8px;
+    border: 1px solid var(--stamp-red);
+    border-radius: 50%;
+  }
+  @media (max-width: 560px){
+    .stamp{ width: 96px; height: 96px; font-size: 0.68rem; top: -22px; right: -10px; }
+  }
+
+  .scroll-cue{
+    text-align:center;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--kraft-deep);
+    margin-top: 2.5rem;
+  }
+
+  /* ---------------------- generic section ---------------------- */
+  .section{
+    padding: clamp(3rem, 7vw, 5rem) 0;
+    border-top: 1px dashed var(--line);
+  }
+  .section__head{
+    max-width: 640px;
+    margin-bottom: 2.2rem;
+  }
+  .section__title{
+    font-family: var(--font-stamp);
+    font-size: clamp(1.6rem, 4vw, 2.3rem);
+    margin: 0;
+  }
+
+  /* ---------------------- synopsis ---------------------- */
+  .synopsis__card{
+    background: var(--cream);
+    border: 1.5px solid var(--ink);
+    border-radius: 4px;
+    padding: clamp(1.5rem, 4vw, 2.5rem);
+    position: relative;
+  }
+  .synopsis__logline{
+    font-family: var(--font-stamp);
+    font-size: clamp(1.15rem, 2.6vw, 1.5rem);
+    color: var(--postal-blue);
+    margin: 0 0 1.1rem;
+    line-height: 1.4;
+  }
+  .synopsis__body{
+    margin: 0 0 1.6rem;
+    max-width: 62ch;
+    color: rgba(36,26,16,0.9);
+  }
+  .spec-strip{
+    display:flex;
+    flex-wrap:wrap;
+    gap: 0.75rem 2rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--kraft-deep);
+    border-top: 1px dashed var(--line);
+    padding-top: 1.1rem;
+  }
+  .spec-strip b{ color: var(--ink); }
+
+  /* ---------------------- status / route ---------------------- */
+  .route{
+    display:flex;
+    flex-direction: column;
+    gap: 0;
+    background: var(--cream);
+    border: 1.5px solid var(--ink);
+    border-radius: 4px;
+    padding: clamp(1.5rem, 4vw, 2rem);
+  }
+  @media (min-width: 820px){
+    .route{ flex-direction: row; align-items: flex-start; }
+  }
+  .stop{
+    flex: 1;
+    display:flex;
+    align-items:flex-start;
+    gap: 0.9rem;
+    padding: 0.9rem 0;
+    position: relative;
+  }
+  @media (min-width: 820px){
+    .stop{ flex-direction: column; align-items:center; text-align:center; padding: 0 0.5rem; }
+    .stop:not(:last-child)::after{
+      content:"";
+      position:absolute;
+      top: 12px;
+      left: 55%;
+      width: 100%;
+      height: 1px;
+      background-image: linear-gradient(90deg, var(--ink) 50%, transparent 50%);
+      background-size: 8px 1px;
+      opacity: 0.4;
+    }
+  }
+  .stop__dot{
+    flex-shrink:0;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 2px solid var(--ink);
+    background: var(--kraft);
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+  }
+  .stop--current .stop__dot{
+    border-color: var(--stamp-red);
+    color: var(--stamp-red);
+    background: var(--cream);
+    box-shadow: 0 0 0 3px rgba(161,58,44,0.15);
+  }
+  .stop--pending{ opacity: 0.5; }
+  .stop__label{
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding-top: 0.3rem;
+  }
+  .stop--current .stop__label b{
+    display:block;
+    color: var(--stamp-red);
+    font-size: 0.65rem;
+    margin-top: 0.2rem;
+    letter-spacing: 0.1em;
+  }
+  .status__note{
+    margin-top: 1.6rem;
+    font-size: 0.92rem;
+    color: rgba(36,26,16,0.85);
+    max-width: 60ch;
+  }
+
+  /* ---------------------- auditions ---------------------- */
+  .roles{
+    display:grid;
+    grid-template-columns: 1fr;
+    gap: 1.1rem;
+    margin-bottom: 2.2rem;
+  }
+  @media (min-width: 700px){
+    .roles{ grid-template-columns: 1fr 1fr; }
+  }
+  .role-card{
+    background: var(--cream);
+    border: 1.5px dashed var(--ink);
+    border-radius: 4px;
+    padding: 1.3rem 1.4rem 1.5rem;
+    position: relative;
+  }
+  .role-card__strip{
+    height: 8px;
+    background-image: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 6px);
+    opacity: 0.6;
+    margin-bottom: 0.9rem;
+  }
+  .role-card__top{
+    display:flex;
+    justify-content: space-between;
+    align-items:flex-start;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+  }
+  .role-card__name{
+    font-family: var(--font-stamp);
+    font-size: 1.05rem;
+    margin: 0;
+  }
+  .role-card__type{
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 1px solid var(--postal-blue);
+    color: var(--postal-blue);
+    padding: 0.15rem 0.45rem;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .role-card p{
+    margin: 0;
+    font-size: 0.92rem;
+    color: rgba(36,26,16,0.88);
+  }
+
+  .submission{
+    background: rgba(243,233,210,0.6);
+    border: 1px dashed var(--line);
+    border-radius: 4px;
+    padding: 1.5rem 1.6rem;
+    margin-bottom: 2rem;
+  }
+  .submission h3{
+    font-family: var(--font-stamp);
+    font-size: 1.05rem;
+    margin: 0 0 0.8rem;
+  }
+  .submission ol{
+    margin: 0;
+    padding-left: 1.2rem;
+    display:grid;
+    gap: 0.5rem;
+    font-size: 0.92rem;
+  }
+
+  .cta-row{
+    display:flex;
+    flex-wrap: wrap;
+    align-items:center;
+    gap: 1.1rem;
+  }
+  .btn-stamp{
+    display:inline-flex;
+    align-items:center;
+    gap: 0.6rem;
+    font-family: var(--font-stamp);
+    font-size: 1rem;
+    text-decoration:none;
+    color: var(--stamp-red);
+    border: 2.5px solid var(--stamp-red);
+    border-radius: 4px;
+    padding: 0.75rem 1.4rem;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .btn-stamp:hover{ background: var(--stamp-red); color: var(--cream); }
+  .email-plain{
+    font-family: var(--font-mono);
+    font-size: 0.9rem;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  /* ---------------------- contact / footer ---------------------- */
+  .contact-block{
+    display:flex;
+    flex-wrap: wrap;
+    align-items:center;
+    gap: 2rem;
+    justify-content: space-between;
+  }
+  .postmark{
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    border: 2.5px solid var(--ink);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    font-family: var(--font-stamp);
+    font-size: 0.62rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    line-height: 1.35;
+    padding: 0.6rem;
+    transform: rotate(6deg);
+    flex-shrink: 0;
+    color: var(--postal-blue);
+    border-color: var(--postal-blue);
+  }
+  .contact-text{ max-width: 48ch; }
+  .contact-text p{ margin: 0 0 0.6rem; }
+
+  .footer{
+    padding: 2rem clamp(1.25rem, 4vw, 3rem) 2.5rem;
+    border-top: 1px dashed var(--line);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.03em;
+    color: var(--kraft-deep);
+    text-align:center;
+    position: relative;
+    z-index: 2;
+  }
+
+  :focus-visible{
+    outline: 2.5px solid var(--postal-blue);
+    outline-offset: 2px;
+  }
+</style>
+</head>
+<body class="hwc">
+
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="route-line" id="routeLine" aria-hidden="true">
+    <div class="route-line__track"></div>
+    <div class="route-line__van" id="routeVan">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="2" y="7" width="12" height="9" rx="1" stroke="#241a10" stroke-width="1.6"/>
+        <path d="M14 10H18L21 13V16H14V10Z" stroke="#241a10" stroke-width="1.6" stroke-linejoin="round"/>
+        <circle cx="6.5" cy="17.5" r="1.6" stroke="#241a10" stroke-width="1.4"/>
+        <circle cx="17" cy="17.5" r="1.6" stroke="#241a10" stroke-width="1.4"/>
+      </svg>
+    </div>
+  </div>
+
+  <header class="nav">
+    <div class="nav__brand">
+      <span class="nav__tag">HWC</span>
+      Handle with Care
+    </div>
+    <nav class="nav__links">
+      <a href="#synopsis">Synopsis</a>
+      <a href="#status">Status</a>
+      <a href="#auditions">Auditions</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <span class="pill">In Production</span>
+  </header>
+
+  <main>
+
+    <section class="hero" id="top">
+      <div class="wrap">
+        <div class="label">
+          <span class="tape tape--left"></span>
+          <span class="tape tape--right"></span>
+          <span class="stamp">In<br>Production</span>
+
+          <div class="label__row">
+            <span>Tracking No. <b>HWC&nbsp;–&nbsp;0001</b></span>
+            <span>Contents: <b>One impossible delivery</b></span>
+          </div>
+
+          <h1 class="label__title">Handle<br>with Care</h1>
+          <p class="label__tagline">A short film about outrunning a deadline that refuses to blink — currently in the making.</p>
+
+          <div class="barcode" aria-hidden="true"></div>
+          <div class="barcode__caption">
+            <span>Do not bend</span>
+            <span>This side up</span>
+          </div>
+        </div>
+
+        <p class="scroll-cue">Keep reading ↓</p>
+      </div>
+    </section>
+
+    <section class="section synopsis" id="synopsis">
+      <div class="wrap">
+        <div class="section__head">
+          <p class="eyebrow">Package contents</p>
+          <h2 class="section__title">What's inside the box</h2>
+        </div>
+
+        <div class="synopsis__card">
+          <p class="synopsis__logline">When a driver realizes what he's really carrying, one last delivery turns into a race against a clock that won't stop for anyone.</p>
+          <p class="synopsis__body">
+            Handle with Care follows a courier who picks up what should be a routine drop off. Then the call comes in — one more parcel to deliver, before it's too late. As the hours run out, he has to decide how far he's willing to go to get it there in time. It's a story about the distance between an ordinary job and an impossible choice — and what we owe to strangers when the clock is the only thing in the room that doesn't care.
+          </p>
+          <div class="spec-strip">
+            <span>Genre: <b>Thriller / Drama</b></span>
+            <span>Format: <b>Short Film</b></span>
+            <span>Status: <b>In Development</b></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section status" id="status">
+      <div class="wrap">
+        <div class="section__head">
+          <p class="eyebrow">Tracking</p>
+          <h2 class="section__title">Where the parcel's at</h2>
+        </div>
+
+        <div class="route">
+          <div class="stop">
+            <span class="stop__dot">✓</span>
+            <span class="stop__label">Script</span>
+          </div>
+          <div class="stop stop--current">
+            <span class="stop__dot">●</span>
+            <span class="stop__label">Pre-Production<br><b>Casting open now</b></span>
+          </div>
+          <div class="stop stop--pending">
+            <span class="stop__dot">○</span>
+            <span class="stop__label">Principal Photography</span>
+          </div>
+          <div class="stop stop--pending">
+            <span class="stop__dot">○</span>
+            <span class="stop__label">Post-Production</span>
+          </div>
+          <div class="stop stop--pending">
+            <span class="stop__dot">○</span>
+            <span class="stop__label">Delivery / Release</span>
+          </div>
+        </div>
+
+        <p class="status__note">Handle with Care is an independent production currently in the making — there's no release date yet. This page will move as the parcel does. In the meantime, casting is open for the shoot ahead.</p>
+      </div>
+    </section>
+
+    <section class="section auditions" id="auditions">
+      <div class="wrap">
+        <div class="section__head">
+          <p class="eyebrow">Casting call</p>
+          <h2 class="section__title">We need a few people to help carry this one</h2>
+        </div>
+
+        <div class="roles">
+          <div class="role-card">
+            <div class="role-card__strip"></div>
+            <div class="role-card__top">
+              <h3 class="role-card__name">The Courier</h3>
+              <span class="role-card__type">Lead</span>
+            </div>
+            <p>Carries the film start to finish.</p>
+          </div>
+
+          <div class="role-card">
+            <div class="role-card__strip"></div>
+            <div class="role-card__top">
+              <h3 class="role-card__name">The Dispatcher</h3>
+              <span class="role-card__type">Supporting</span>
+            </div>
+            <p>Voice-forward role, mostly phone and radio scenes.</p>
+          </div>
+
+          <div class="role-card">
+            <div class="role-card__strip"></div>
+            <div class="role-card__top">
+              <h3 class="role-card__name">A Few More Roles</h3>
+              <span class="role-card__type">Open</span>
+            </div>
+            <p>There are some additional roles also being cast — get in touch to hear more.</p>
+          </div>
+        </div>
+
+        <div class="submission">
+          <h3>Want to audition?</h3>
+          <p>Email us to let us know — no photo or role needs to be sent up front. Audition details will be communicated by email.</p>
+        </div>
+
+        <div class="cta-row">
+          <a class="btn-stamp" href="mailto:dylanlemon3142@gmail.com?subject=Audition%20Interest%20-%20Handle%20with%20Care">✉ Email to audition</a>
+          <a class="email-plain" href="mailto:dylanlemon3142@gmail.com">dylanlemon3142@gmail.com</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section contact" id="contact">
+      <div class="wrap">
+        <div class="section__head">
+          <p class="eyebrow">Contact</p>
+          <h2 class="section__title">Get in touch</h2>
+        </div>
+
+        <div class="contact-block">
+          <div class="postmark">Received<br>for casting<br>&amp; enquiries</div>
+          <div class="contact-text">
+            <p>Handle with Care is currently in development — for auditions, press, or any other questions, reach out any time.</p>
+            <p><a class="email-plain" href="mailto:dylanlemon3142@gmail.com">dylanlemon3142@gmail.com</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    © 2026 Handle with Care — independent production, currently in the making. Title and details subject to change.
+  </footer>
+
+  <script>
+    (function(){
+      var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var line = document.getElementById('routeLine');
+      var van = document.getElementById('routeVan');
+      if(!line || !van) return;
+
+      function layout(){
+        var docHeight = document.documentElement.scrollHeight;
+        var hero = document.getElementById('top');
+        var footer = document.querySelector('.footer');
+        var startY = hero ? hero.offsetTop + 500 : 600;
+        var endY = footer ? footer.offsetTop : docHeight - 200;
+        line.style.top = startY + 'px';
+        line.style.height = Math.max(endY - startY, 200) + 'px';
+        return { startY: startY, span: Math.max(endY - startY, 200) };
+      }
+
+      var metrics = layout();
+
+      function update(){
+        if(reduceMotion) return;
+        var scrollY = window.scrollY;
+        var viewportH = window.innerHeight;
+        var docH = document.documentElement.scrollHeight;
+        var maxScroll = Math.max(docH - viewportH, 1);
+        var fraction = Math.min(Math.max(scrollY / maxScroll, 0), 1);
+        van.style.top = (fraction * metrics.span) + 'px';
+      }
+
+      window.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', function(){
+        metrics = layout();
+        update();
+      });
+      update();
+    })();
+  </script>
+
+</body>
+</html>
